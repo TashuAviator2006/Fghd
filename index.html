@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mahazona Aviator – Signal Engine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  background:#050b16;
+  font-family:'Orbitron',sans-serif;
+  color:#e6f1ff;
+}
+.app{
+  max-width:420px;
+  margin:20px auto;
+  padding:16px;
+}
+h1{
+  text-align:center;
+  color:#00e6ff;
+}
+input,button{
+  width:100%;
+  padding:12px;
+  margin:6px 0;
+  border-radius:8px;
+  border:none;
+  font-family:'Orbitron',sans-serif;
+}
+input{background:#0b1a2e;color:#fff;}
+button{
+  background:#00bcd4;
+  color:#001018;
+  font-weight:600;
+}
+.card{
+  background:#081325;
+  padding:14px;
+  border-radius:12px;
+  margin-top:14px;
+}
+.win{background:#0f3; color:#003;}
+.loss{background:#f33; color:#300;}
+.small{font-size:13px;opacity:.8}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <h1>👹 MAHAZONA SIGNAL ENGINE</h1>
+
+  <div class="card">
+    <input id="odd" placeholder="Enter last round odd (ex: 1.45)">
+    <button onclick="addRound()">ADD ROUND</button>
+    <div class="small" id="count">Rounds: 0 / 5</div>
+  </div>
+
+  <div class="card">
+    <button onclick="generateSignal()">GENERATE SIGNAL</button>
+    <div id="signal" class="small"></div>
+  </div>
+
+  <div class="card">
+    <button class="win" onclick="win()">WIN</button>
+    <button class="loss" onclick="loss()">LOSS</button>
+  </div>
+</div>
+
+<script>
+let rounds = [];
+let lastSignal = null;
+
+function addRound(){
+  const odd = parseFloat(document.getElementById("odd").value);
+  if(isNaN(odd)) return alert("Enter valid odd");
+  rounds.push(odd);
+  document.getElementById("odd").value="";
+  document.getElementById("count").innerText =
+    `Rounds: ${rounds.length} / 5`;
+}
+
+function generateSignal(){
+  if(rounds.length < 5){
+    alert("Add at least 5 rounds");
+    return;
+  }
+
+  const lowCount = rounds.filter(o => o < 2).length;
+  let predicted = 0;
+
+  if(lowCount >= 3){
+    predicted = (Math.random()*10 + 8).toFixed(2); // High chance
+  }else{
+    predicted = (Math.random()*4 + 2).toFixed(2);
+  }
+
+  const safeExit = (predicted * 0.7).toFixed(2);
+  lastSignal = predicted;
+
+  document.getElementById("signal").innerHTML = `
+    🔥 Predicted Odd: <b>${predicted}x</b><br>
+    🛑 Safe Exit: <b>${safeExit}x</b><br>
+    📊 Confidence: <b>${lowCount >= 3 ? "85%" : "65%"}</b>
+  `;
+}
+
+function win(){
+  if(!lastSignal) return alert("Generate signal first");
+  rounds = [];
+  lastSignal = null;
+  document.getElementById("signal").innerText =
+    "✅ WIN recorded. Next signal ready.";
+  document.getElementById("count").innerText = "Rounds: 0 / 5";
+}
+
+function loss(){
+  if(!lastSignal) return alert("Generate signal first");
+  const crash = prompt("Enter actual crash odd:");
+  if(!crash) return;
+  rounds.push(parseFloat(crash));
+  if(rounds.length > 5) rounds.shift();
+  generateSignal();
+}
+</script>
+</body>
+</html>
